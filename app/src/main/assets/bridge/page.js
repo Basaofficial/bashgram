@@ -297,13 +297,3 @@
     globalThis.__bashgram = { onMessage, horizontalRoom, scroller, findMe };
   }
 })();
-(() => {
-  const p = browser.runtime.connectNative("page");
-  const say = (n) => p.postMessage({ type: "diag", text: n + " " + location.pathname + " " + document.readyState + " " + innerWidth + "x" + innerHeight
-    + " el=" + document.querySelectorAll("*").length + " polja=" + document.querySelectorAll("input").length + " vidljivo=" + document.visibilityState
-    + " bar=" + [...document.querySelectorAll("[data-bg-bar],[data-bg-row]")].map((e) => e.tagName + ":" + e.querySelectorAll("*").length).join(",")
-    + " html=" + Math.round(document.documentElement.getBoundingClientRect().height) + " tekst=" + (document.body ? document.body.textContent.length : -1) + "/" + (document.body ? document.body.innerText.slice(0, 40).replace(/\s+/g, " ") : "")
-    + " prvi=" + (document.body ? [...document.body.children].filter((e) => e.tagName === "DIV").slice(0, 3).map((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display + "," + s.opacity + "," + s.visibility + "," + Math.round(r.width) + "x" + Math.round(r.height); }).join(";") : "") });
-  setTimeout(() => say("11s"), 11000);
-  addEventListener("error", (e) => p.postMessage({ type: "diag", text: "GRESKA " + (e.message || (e.target && (e.target.src || e.target.href) || "").slice(0, 120)) }), true);
-})();
