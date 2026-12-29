@@ -306,6 +306,16 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void empty() {
+        Log.w(TAG, "Prazna stranica");
+        if (updating) return;
+        failed = url;
+        offline = new Panel(this, "Instagram ne odgovara");
+        offline.note("Poslao je praznu stranicu. Sačekaj par minuta ili promijeni mrežu.");
+        offline.button("Pokušaj ponovo", true, retry);
+        show(offline);
+    }
+
     /** Ponovo otvara stranicu koja nije uspjela; zove se i cim se mreza vrati. */
     private void retry() {
         root.removeCallbacks(retry);
@@ -372,6 +382,10 @@ public final class MainActivity extends Activity {
                     if ("me".equals(json.optString("type"))) {
                         String me = json.optString("path");
                         if (Sections.profile(me)) prefs.edit().putString("me", me).apply();
+                        return;
+                    }
+                    if ("empty".equals(json.optString("type"))) {
+                        empty();
                         return;
                     }
                     if ("say".equals(json.optString("type"))) {

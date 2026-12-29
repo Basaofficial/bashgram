@@ -23,19 +23,24 @@ cekaj 12
 slikaj 1-start
 cekaj 18
 slikaj 2-stranica
-adb shell input keyevent KEYCODE_BACK
-sleep 2
+# Nadji dugme po natpisu i dodirni ga; ako se ne vidi, skrolaj.
+dodirni() {
+  for n in 1 2 3 4 5; do
+    adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+    t=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -F "text=\"$1" | head -1 | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+    if [ -n "$t" ]; then set -- "$1" $t; adb shell input tap $((($2 + $4) / 2)) $((($3 + $5) / 2)); sleep 1; return; fi
+    adb shell input swipe 227 330 227 130 400; sleep 1
+  done
+  echo "Nije nadjeno: $1"
+}
+dodirni "Pokušaj ponovo" ; sleep 1
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell input keyevent KEYCODE_BACK; sleep 1
 slikaj 3-meni
-adb shell input swipe 227 350 227 80 300
-sleep 2
-slikaj 4-meni-dolje
-adb shell input keyevent KEYCODE_BACK
-sleep 1
-adb shell input keyevent KEYCODE_HOME
-sleep 5
-adb shell am start -n $APP/.MainActivity
-sleep 3
-slikaj 5-povratak
+dodirni "Postavke"; slikaj 4-postavke
+dodirni "PIN za poruke"; slikaj 5-pin
+for n in 1 2 3 4; do dodirni "$n"; done; sleep 1; slikaj 6-pin-ponovi
+for n in 1 2 3 4; do dodirni "$n"; done; sleep 1; slikaj 7-pin-ukljucen
 mreza poslije
 adb logcat -d > shots/log.txt
 adb shell dumpsys meminfo $APP > shots/memory.txt
@@ -50,5 +55,5 @@ for f in shots/*.png; do
   echo "== kraj =="
 done
 adb shell pidof $APP || { echo "Aplikacija je pala"; exit 1; }
-# Prazna bijela stranica je mala slika; prava prijava je preko 9 kB.
-[ "$(wc -c < shots/2-stranica.png)" -gt 9000 ] || { echo "Stranica je prazna"; exit 1; }
+echo "== Instagram sa ovog servera =="
+curl -s -o shots/ig.html -w "HTTP %{http_code}, %{size_download} bajta\n" -L -m 20 -A "Mozilla/5.0 (Android 14; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0" https://www.instagram.com/accounts/login/

@@ -128,6 +128,11 @@
   addEventListener("popstate", later);
   later();
 
+  // Kad Instagram odbije adresu ili primi previse zahtjeva, posalje potpuno praznu stranicu.
+  addEventListener("load", () => setTimeout(() => {
+    if (document.body && !document.body.childElementCount && !document.body.textContent.trim()) port?.postMessage({ type: "empty" });
+  }, 1500));
+
   // ---- lajk, komentar, slanje ----
 
   const gap = (el, y) => {
