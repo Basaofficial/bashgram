@@ -163,6 +163,7 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageStop(GeckoSession s, boolean success) {
                 hud.progress(100);
+                Log.i(TAG, "Učitano: " + success + ", most: " + (port != null) + ", sekcija: " + Sections.of(url));
             }
         });
         session.setNavigationDelegate(navigation);
