@@ -99,11 +99,40 @@
     }
   };
 
+  // ---- reklame u feedu ----
+
+  let ads = true;
+  try { ads = localStorage.getItem("bashgram-ads") !== "off"; } catch { /* ostaje ukljuceno */ }
+  const AD = /^(sponsored|gesponsert|anzeige|sponzorisano|sponzorirano|спонзорисано|sponzorirane|sponsorizzato|sponsorisée?|publicidad|patrocinado|gesponsord|sponsorowane|sponsorlu|sponsrat|sponset|sponsoreret|sponzorováno|sponzorované|hirdetés|sponsorizat|реклама|χορηγούμενη)$/i;
+  const AD_LINK = 'a[href*="facebook.com/ads/"], a[href*="%2Fads%2Fig_redirect"], a[href*="/ads/about"]';
+
+  /** Oznaka mora biti cijeli tekst elementa: opis koji samo pominje "sponsored" nije reklama. */
+  const isAd = (article) => !!article.querySelector(AD_LINK)
+    || [...article.querySelectorAll("span, a, div")].some((el) => !el.childElementCount && AD.test(el.textContent.trim()) && !el.closest("ul, h1"));
+
+  let blocked = 0;
+  const hideAds = () => {
+    if (!ads) return;
+    for (const article of document.querySelectorAll("article")) {
+      // Instagram isti okvir zna popuniti drugom objavom, pa se provjerava svaki put.
+      const ad = isAd(article);
+      if (ad === article.hasAttribute("data-bg-ad")) continue;
+      if (ad) blocked++;
+      article.toggleAttribute("data-bg-ad", ad);
+    }
+  };
+  const setAds = (on) => {
+    if (on === ads) return;
+    try { localStorage.setItem("bashgram-ads", on ? "on" : "off"); } catch { return tell("Nije sačuvano"); }
+    location.reload();
+  };
+
   const tidy = () => {
     const now = page();
     document.documentElement.dataset.bgPage = now;
     hideBars('a[href="/"], a[href="/reels/"], a[href="/explore/"]', now);
     if (now === "feed") hideBars('a[href="/direct/inbox/"], a[href="/notifications/"], a[href="/accounts/activity/"]', now);
+    if (now === "feed") hideAds();
     if (now !== "other") for (const h of hearts(document)) {
       if (!h.closest("[data-bg-row]")) rowOf(h)?.setAttribute("data-bg-row", "");
     }
@@ -143,7 +172,7 @@
   /** Srce objave na visini y: u feedu iz tog clanka, na Reelsu najblize na ekranu. */
   const heartAt = (y, target) => {
     const article = target?.closest?.("article")
-      || [...document.querySelectorAll("article")].sort((a, b) => gap(a, y) - gap(b, y))[0];
+      || [...document.querySelectorAll("article:not([data-bg-ad])")].sort((a, b) => gap(a, y) - gap(b, y))[0];
     if (article) return hearts(article)[0] || null;
     return hearts(document)
       .filter((h) => { const r = h.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })
@@ -287,6 +316,7 @@
     } else if (m.type === "act") act(m.what);
     else if (m.type === "reply") reply(m.text);
     else if (m.type === "saver") save(m.on);
+    else if (m.type === "ads") setAds(m.on);
     else if (m.type === "go") {
       if (location.pathname === m.path) trip++;
       else go(m.path);

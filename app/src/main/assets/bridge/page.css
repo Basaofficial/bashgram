@@ -3,4 +3,7 @@ a[href*="play.google.com/store"], a[href*="itunes.apple.com"], a[href*="apps.app
 /* Trake i dugmad ostaju u stranici da ih meni moze kliknuti, samo se ne vide. */
 [data-bg-bar="bottom"], html:not([data-bg-page="other"]) [data-bg-bar="top"] { display: none !important; }
 html[data-bg-page="feed"] article [data-bg-row] { display: none !important; }
+/* Prazan okvir ostaje, jer Instagram po njemu racuna skrolanje. */
+article[data-bg-ad] { min-height: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; }
+article[data-bg-ad] > * { display: none !important; }
 html[data-bg-page="reels"] [data-bg-row] { opacity: 0 !important; pointer-events: none !important; }

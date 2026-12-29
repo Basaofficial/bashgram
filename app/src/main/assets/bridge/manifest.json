@@ -1,9 +1,15 @@
 {
   "manifest_version": 2,
   "name": "BashGram bridge",
-  "version": "1.0",
+  "version": "1.1",
   "browser_specific_settings": { "gecko": { "id": "bridge@bashgram" } },
   "content_scripts": [
+    {
+      "matches": ["*://*.instagram.com/*"],
+      "js": ["ads.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
     {
       "matches": ["*://*.instagram.com/*"],
       "js": ["page.js"],

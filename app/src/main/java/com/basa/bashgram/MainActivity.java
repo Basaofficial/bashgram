@@ -374,6 +374,7 @@ public final class MainActivity extends Activity {
             if (!p.sender.isTopLevel()) return;
             port = p;
             if (saving) send("saver", "on", true);
+            send("ads", "on", prefs.getBoolean("ads", true));
             p.setDelegate(new WebExtension.PortDelegate() {
                 @Override
                 public void onPortMessage(Object message, WebExtension.Port from) {
@@ -575,6 +576,12 @@ public final class MainActivity extends Activity {
         Panel p = new Panel(this, "Postavke");
         p.button("PIN za poruke: " + (hasPin() ? "uključen" : "isključen"), false, this::togglePin);
         p.button("Brzi odgovori", false, this::editReplies);
+        boolean ads = prefs.getBoolean("ads", true);
+        p.button("Blokiraj reklame: " + (ads ? "da" : "ne"), false, () -> {
+            prefs.edit().putBoolean("ads", !ads).apply();
+            send("ads", "on", !ads);
+            settings();
+        });
         boolean saver = prefs.getBoolean("saver", true);
         p.button("Štednja ispod 20 %: " + (saver ? "uključena" : "isključena"), false, () -> {
             prefs.edit().putBoolean("saver", !saver).apply();

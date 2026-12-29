@@ -22,6 +22,7 @@ Instagramove trake i dugmad ispod objave su skriveni, pa je feed čist.
 - **Brzi odgovori:** u otvorenom razgovoru dugme na dnu. Jedan dodir pošalje poruku. Svoje dodaješ u Postavkama.
 - **PIN za poruke:** Meni > Postavke. Traži se pri otvaranju i nakon 60 sekundi u pozadini. Feed i Reels rade bez njega.
   Poslije pet grešaka se čeka. Zaboravljen PIN se uklanja samo uz odjavu.
+- **Blokiranje reklama:** sponzorisane objave, Reels i storyji. Isključuje se u Postavkama ako nešto zapne.
 - **Štednja:** na 20 % i niže video ide tek na dodir. Isključuje se u Postavkama.
 - **Vanjski linkovi:** aplikacija pokaže domenu i ponudi da ih otvori na telefonu.
 
