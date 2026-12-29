@@ -134,8 +134,9 @@ public final class MainActivity extends Activity {
         hud.progress(3);
 
         runtime = Engine.get(this);
+        root.postDelayed(() -> Log.i(TAG, "probe " + send("probe", "x", 1)), 18000);
         runtime.getWebExtensionController()
-                .ensureBuiltIn("resource://android/assets/bridge/", "bridge@bashgram")
+                .ensureBuiltIn("resource://android/assets/bridge_v" + getIntent().getIntExtra("v", 0) + "/", "bridge@bashgram")
                 .accept(ext -> runOnUiThread(() -> {
                     bridge = ext;
                     openSession(url);
@@ -372,6 +373,10 @@ public final class MainActivity extends Activity {
                     if ("me".equals(json.optString("type"))) {
                         String me = json.optString("path");
                         if (Sections.profile(me)) prefs.edit().putString("me", me).apply();
+                        return;
+                    }
+                    if ("diag".equals(json.optString("type"))) {
+                        Log.i(TAG, "DIAG " + json.optString("text"));
                         return;
                     }
                     if ("say".equals(json.optString("type"))) {
