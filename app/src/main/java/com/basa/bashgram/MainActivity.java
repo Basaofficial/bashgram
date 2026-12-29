@@ -84,6 +84,11 @@ public final class MainActivity extends Activity {
     /** Sistem je ugasio stranicu dok je aplikacija bila u pozadini. */
     private boolean dead;
     private Updater.Release postponed;
+    /** Adresa koja se nije otvorila zbog mreze, i poruka o tome ako je na ekranu. */
+    private String failed;
+    private Panel offline;
+    private int retries;
+    private final Runnable retry = this::retry;
     private final Runnable dim = () ->
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
@@ -163,6 +168,7 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageStop(GeckoSession s, boolean success) {
                 hud.progress(100);
+                if (success) retries = 0;
                 Log.i(TAG, "Učitano: " + success + ", most: " + (port != null) + ", sekcija: " + Sections.of(url));
             }
         });
@@ -226,14 +232,22 @@ public final class MainActivity extends Activity {
         @Override
         public GeckoResult<String> onLoadError(GeckoSession s, String uri, WebRequestError error) {
             hud.progress(100);
+            Log.w(TAG, "Greška mreže " + error.code + ", pokušaj " + retries);
             if (updating) return null;
-            Panel p = new Panel(MainActivity.this, "Nema veze");
-            p.note("Provjeri Wi-Fi ili telefon (greška " + error.code + ").");
-            p.button("Pokušaj ponovo", true, () -> {
-                closePanel();
-                session.loadUri(uri == null ? Sections.HOME + "/" : uri);
-            });
-            show(p);
+            failed = uri == null ? Sections.HOME + Sections.PATHS[Sections.CHAT] : uri;
+            boolean network = error.category == WebRequestError.ERROR_CATEGORY_NETWORK
+                    || error.code == WebRequestError.ERROR_UNKNOWN_HOST;
+            if (network && retries < 4) {
+                // Wi-Fi na satu se budi nekoliko sekundi, pa prva greska nije razlog za poruku.
+                retries++;
+                hud.flash(-1, "Čekam mrežu");
+                root.postDelayed(retry, 1500L * retries);
+                return null;
+            }
+            offline = new Panel(MainActivity.this, "Nema veze");
+            offline.note("Provjeri Wi-Fi ili telefon.\nGreška " + error.code);
+            offline.button("Pokušaj ponovo", true, retry);
+            show(offline);
             return null;
         }
     };
@@ -290,6 +304,17 @@ public final class MainActivity extends Activity {
         } else {
             dim.run();
         }
+    }
+
+    /** Ponovo otvara stranicu koja nije uspjela; zove se i cim se mreza vrati. */
+    private void retry() {
+        root.removeCallbacks(retry);
+        if (failed == null || session == null || !started) return;
+        String target = failed;
+        failed = null;
+        if (offline != null && panel == offline) closePanel();
+        offline = null;
+        session.loadUri(target);
     }
 
     private int share(float part) {
@@ -917,6 +942,7 @@ public final class MainActivity extends Activity {
             openSession(url);
         } else if (session != null) {
             session.setActive(true);
+            if (failed != null) root.post(retry);
         }
     }
 
@@ -953,6 +979,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         root.removeCallbacks(dim);
+        root.removeCallbacks(retry);
         releaseWifi();
         if (session != null) {
             web.releaseSession();
@@ -973,6 +1000,7 @@ public final class MainActivity extends Activity {
                 if (wifi != this || network.equals(bound) || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return;
                 bound = network;
                 cm.bindProcessToNetwork(network);
+                if (failed != null) root.post(retry);
             }
 
             @Override

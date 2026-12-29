@@ -2,7 +2,7 @@ name: Build BashGram APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, test ]
   workflow_dispatch:
 
 permissions:
@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

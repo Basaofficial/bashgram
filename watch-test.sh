@@ -10,20 +10,26 @@ adb shell settings put secure doze_always_on 0
 adb shell settings put system screen_off_timeout 1800000
 cekaj() { n=0; while [ $n -lt "$1" ]; do adb shell input keyevent KEYCODE_WAKEUP; sleep 3; n=$((n + 3)); done; }
 slikaj() { adb exec-out screencap -p > "shots/$1.png"; }
+cekaj 60 # sistem poslije paljenja sam otvori brojcanik
 adb logcat -c
 adb shell am start -W -n $APP/.MainActivity
-cekaj 15
+cekaj 12
 slikaj 1-start
-cekaj 15
+cekaj 18
 slikaj 2-stranica
-cekaj 21
-slikaj 3-kasnije
 adb shell input keyevent KEYCODE_BACK
 sleep 2
-slikaj 4-meni
+slikaj 3-meni
 adb shell input swipe 227 350 227 80 300
 sleep 2
-slikaj 5-meni-dolje
+slikaj 4-meni-dolje
+adb shell input keyevent KEYCODE_BACK
+sleep 1
+adb shell input keyevent KEYCODE_HOME
+sleep 5
+adb shell am start -n $APP/.MainActivity
+sleep 3
+slikaj 5-povratak
 adb logcat -d > shots/log.txt
 adb shell dumpsys meminfo $APP > shots/memory.txt
 
