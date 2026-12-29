@@ -385,6 +385,10 @@ public final class MainActivity extends Activity {
                         if (Sections.profile(me)) prefs.edit().putString("me", me).apply();
                         return;
                     }
+                    if ("state".equals(json.optString("type"))) {
+                        Log.i(TAG, "Blokiranje reklama radi: " + json.optBoolean("ads"));
+                        return;
+                    }
                     if ("empty".equals(json.optString("type"))) {
                         empty();
                         return;

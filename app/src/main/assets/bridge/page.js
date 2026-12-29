@@ -159,6 +159,10 @@
 
   // Kad Instagram odbije adresu ili primi previse zahtjeva, posalje potpuno praznu stranicu.
   addEventListener("load", () => setTimeout(() => {
+    try {
+      const parse = String(window.wrappedJSObject.JSON.parse);
+      port?.postMessage({ type: "state", ads: !parse.includes("[native code]") });
+    } catch { /* samo za zapis u logu */ }
     if (document.body && !document.body.childElementCount && !document.body.textContent.trim()) port?.postMessage({ type: "empty" });
   }, 1500));
 
