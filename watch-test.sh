@@ -10,7 +10,13 @@ adb shell settings put secure doze_always_on 0
 adb shell settings put system screen_off_timeout 1800000
 cekaj() { n=0; while [ $n -lt "$1" ]; do adb shell input keyevent KEYCODE_WAKEUP; sleep 3; n=$((n + 3)); done; }
 slikaj() { adb exec-out screencap -p > "shots/$1.png"; }
+mreza() {
+  echo "== mreza $1 =="
+  adb shell ping -c 1 -W 5 www.instagram.com 2>&1 | head -2
+  adb shell dumpsys connectivity | grep -E "Active default network|NetworkAgentInfo\{" | cut -c1-260 | head -6
+}
 cekaj 60 # sistem poslije paljenja sam otvori brojcanik
+mreza prije
 adb logcat -c
 adb shell am start -W -n $APP/.MainActivity
 cekaj 12
@@ -30,6 +36,7 @@ sleep 5
 adb shell am start -n $APP/.MainActivity
 sleep 3
 slikaj 5-povratak
+mreza poslije
 adb logcat -d > shots/log.txt
 adb shell dumpsys meminfo $APP > shots/memory.txt
 

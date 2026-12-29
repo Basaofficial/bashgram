@@ -999,7 +999,7 @@ public final class MainActivity extends Activity {
             public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) {
                 if (wifi != this || network.equals(bound) || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return;
                 bound = network;
-                cm.bindProcessToNetwork(network);
+                Log.i(TAG, "Prelazim na Wi-Fi " + network + ": " + cm.bindProcessToNetwork(network));
                 if (failed != null) root.post(retry);
             }
 
@@ -1007,6 +1007,7 @@ public final class MainActivity extends Activity {
             public void onLost(Network network) {
                 if (wifi != this || !network.equals(bound)) return;
                 bound = null;
+                Log.i(TAG, "Wi-Fi izgubljen " + network);
                 cm.bindProcessToNetwork(null);
             }
         };
