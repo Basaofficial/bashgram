@@ -1,0 +1,6 @@
+html { scrollbar-width: none; }
+a[href*="play.google.com/store"], a[href*="itunes.apple.com"], a[href*="apps.apple.com"] { display: none !important; }
+/* Trake i dugmad ostaju u stranici da ih meni moze kliknuti, samo se ne vide. */
+[data-bg-bar="bottom"], html:not([data-bg-page="other"]) [data-bg-bar="top"] { display: none !important; }
+html[data-bg-page="feed"] article [data-bg-row] { display: none !important; }
+html[data-bg-page="reels"] [data-bg-row] { opacity: 0 !important; pointer-events: none !important; }
