@@ -43,3 +43,5 @@ for f in shots/*.png; do
   echo "== kraj =="
 done
 adb shell pidof $APP || { echo "Aplikacija je pala"; exit 1; }
+# Prazna bijela stranica je mala slika; prava prijava je preko 9 kB.
+[ "$(wc -c < shots/2-stranica.png)" -gt 9000 ] || { echo "Stranica je prazna"; exit 1; }
