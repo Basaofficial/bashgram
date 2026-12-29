@@ -46,7 +46,7 @@ adb logcat -d > shots/log.txt
 adb shell dumpsys meminfo $APP > shots/memory.txt
 
 echo "== log =="
-grep -v SysUI shots/log.txt | grep -E "BashGram|AndroidRuntime|FATAL|GeckoRuntime|JavaScript Error|GeckoConsole" | cut -c1-300 | tail -40
+adb logcat -d -s BashGram:V AndroidRuntime:E | cut -c1-300 | tail -40
 echo "== memorija =="
 adb shell ps -A -o RSS,NAME | grep bashgram
 for f in shots/*.png; do

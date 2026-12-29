@@ -43,7 +43,12 @@ jobs:
             || gh release upload "$TAG" BashGram.apk --clobber
 
   # Pokrece aplikaciju u emulatoru okruglog Wear OS sata i cuva slike i log.
+  # Instagram neke GitHubove servere odbija, zato na test grani idu tri odjednom.
   watch-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: ${{ fromJSON(github.ref == 'refs/heads/test' && '[1,2,3]' || '[1]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -73,5 +78,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: watch-test
+          name: watch-test-${{ matrix.copy }}
           path: shots
