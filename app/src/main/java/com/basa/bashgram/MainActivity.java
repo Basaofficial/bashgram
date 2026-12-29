@@ -87,7 +87,7 @@ public final class MainActivity extends Activity {
     /** Adresa koja se nije otvorila zbog mreze, i poruka o tome ako je na ekranu. */
     private String failed;
     private Panel offline;
-    private int retries;
+    private int retries, variant;
     private final Runnable retry = this::retry;
     private final Runnable dim = () ->
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -134,6 +134,8 @@ public final class MainActivity extends Activity {
         hud.progress(3);
 
         runtime = Engine.get(this);
+        variant = getIntent().getIntExtra("v", 0);
+        if (variant == 1) { openSession(url); return; }
         runtime.getWebExtensionController()
                 .ensureBuiltIn("resource://android/assets/bridge/", "bridge@bashgram")
                 .accept(ext -> runOnUiThread(() -> {
@@ -338,6 +340,7 @@ public final class MainActivity extends Activity {
 
     /** Feed i Reels idu do ivice; chat i prijava se uvuku da krug ne odsijece tekst i polje za unos. */
     private void layoutPage() {
+        if (variant == 2) return;
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) web.getLayoutParams();
         int w = getResources().getDisplayMetrics().widthPixels;
         // Dok je tastatura otvorena, svaki red ekrana ide razgovoru.
@@ -372,6 +375,10 @@ public final class MainActivity extends Activity {
                     if ("me".equals(json.optString("type"))) {
                         String me = json.optString("path");
                         if (Sections.profile(me)) prefs.edit().putString("me", me).apply();
+                        return;
+                    }
+                    if ("diag".equals(json.optString("type"))) {
+                        Log.i(TAG, "DIAG " + json.optString("text"));
                         return;
                     }
                     if ("say".equals(json.optString("type"))) {

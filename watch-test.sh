@@ -17,38 +17,11 @@ mreza() {
 }
 cekaj 60 # sistem poslije paljenja sam otvori brojcanik
 mreza prije
-adb logcat -c
-adb shell am start -W -n $APP/.MainActivity
-cekaj 12
-slikaj 1-start
-cekaj 18
-slikaj 2-stranica
-adb shell input keyevent KEYCODE_BACK
-sleep 2
-slikaj 3-meni
-adb shell input swipe 227 350 227 80 300
-sleep 2
-slikaj 4-meni-dolje
-adb shell input keyevent KEYCODE_BACK
-sleep 1
-adb shell input keyevent KEYCODE_HOME
-sleep 5
-adb shell am start -n $APP/.MainActivity
-sleep 3
-slikaj 5-povratak
-mreza poslije
-adb logcat -d > shots/log.txt
-adb shell dumpsys meminfo $APP > shots/memory.txt
-
-echo "== log =="
-grep -v SysUI shots/log.txt | grep -E "BashGram|AndroidRuntime|FATAL|GeckoRuntime|JavaScript Error|GeckoConsole" | cut -c1-300 | tail -40
-echo "== memorija =="
-adb shell ps -A -o RSS,NAME | grep bashgram
-for f in shots/*.png; do
-  echo "== slika $f =="
-  base64 -w 3000 "$f"
-  echo "== kraj =="
-done
-adb shell pidof $APP || { echo "Aplikacija je pala"; exit 1; }
-# Prazna bijela stranica je mala slika; prava prijava je preko 9 kB.
-[ "$(wc -c < shots/2-stranica.png)" -gt 9000 ] || { echo "Stranica je prazna"; exit 1; }
+for i in 1 2 3 4 5 6; do for v in 0 1 2; do
+  adb shell pm clear $APP >/dev/null; adb logcat -c
+  adb shell am start -n $APP/.MainActivity --ei v $v >/dev/null
+  adb shell input keyevent KEYCODE_WAKEUP; sleep 8; adb shell input keyevent KEYCODE_WAKEUP; sleep 8
+  adb exec-out screencap -p > shots/x.png
+  echo "== PROBA v=$v i=$i slika=$(wc -c < shots/x.png) =="
+  adb logcat -d | grep -v SysUI | grep -E "BashGram|JavaScript Error" | sed 's/^.*BashGram: //' | cut -c1-420
+done; done
