@@ -362,6 +362,7 @@ public final class MainActivity extends Activity {
         @Override
         public void onConnect(WebExtension.Port p) {
             if (!p.sender.isTopLevel()) return;
+            Log.i(TAG, "Most spojen");
             port = p;
             if (saving) send("saver", "on", true);
             p.setDelegate(new WebExtension.PortDelegate() {
@@ -372,6 +373,10 @@ public final class MainActivity extends Activity {
                     if ("me".equals(json.optString("type"))) {
                         String me = json.optString("path");
                         if (Sections.profile(me)) prefs.edit().putString("me", me).apply();
+                        return;
+                    }
+                    if ("diag".equals(json.optString("type"))) {
+                        Log.i(TAG, "DIAG " + json.optString("text"));
                         return;
                     }
                     if ("say".equals(json.optString("type"))) {

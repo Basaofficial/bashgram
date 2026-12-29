@@ -47,7 +47,7 @@ final class Engine {
                 .displayDpiOverride(Math.round(density * 160))
                 .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_DARK)
                 .doubleTapZoomingEnabled(false) // dupli dodir je lajk
-                .lowMemoryDetection(true);
+                .lowMemoryDetection(true).consoleOutput(true);
         File config = new File(app.getFilesDir(), "gecko.yaml");
         try (FileOutputStream out = new FileOutputStream(config)) {
             out.write(PREFS.getBytes(StandardCharsets.UTF_8));

@@ -297,3 +297,11 @@
     globalThis.__bashgram = { onMessage, horizontalRoom, scroller, findMe };
   }
 })();
+(() => {
+  const p = browser.runtime.connectNative("page");
+  const say = (n) => p.postMessage({ type: "diag", text: n + " " + location.host + location.pathname + " stanje=" + document.readyState + " vel=" + innerWidth + "x" + innerHeight
+    + " el=" + document.querySelectorAll("*").length + " sakriveno=" + document.querySelectorAll("[data-bg-bar]").length + " polja=" + document.querySelectorAll("input").length
+    + " skripte=" + document.scripts.length + " pozadina=" + (document.body ? getComputedStyle(document.body).backgroundColor : "-") + " naslov=" + document.title + " tekst=" + (document.body ? document.body.innerText.slice(0, 160).replace(/\s+/g, " ") : "-") });
+  say("0"); for (const s of [3, 8, 15, 25]) setTimeout(() => say(s + "s"), s * 1000);
+  addEventListener("error", (e) => p.postMessage({ type: "diag", text: "GRESKA " + (e.message || (e.target && (e.target.src || e.target.href))) }), true);
+})();
