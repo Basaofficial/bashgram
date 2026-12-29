@@ -78,9 +78,10 @@
 
   /** Traka preko cijele sirine, zalijepljena za vrh ili dno, koja sadrzi ovaj link. */
   const barOf = (link, now) => {
+    if (innerHeight < 150) return null; // stranica jos nema pravu velicinu
     let found = null;
     for (let el = link; el && el !== document.body; el = el.parentElement) {
-      if (el.matches("main, article") || el.querySelector("article, video, main")) break;
+      if (el.matches("main, article") || el.querySelector("article, video, main, form, input")) break;
       const r = el.getBoundingClientRect();
       if (r.height > 100) break;
       if (r.width < innerWidth * 0.8 || r.height === 0) continue;
